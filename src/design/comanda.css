@@ -1,0 +1,157 @@
+/* Comanda: pantalla de cocina del panel. Tablero oscuro con la paleta SHET
+   para que se lea de lejos y no encandile en la noche. */
+.comanda {
+  --k-bg: #0f0d10;
+  --k-surface: #1b181d;
+  --k-line: rgb(255 249 255 / 12%);
+  --k-text: #fff9ff;
+  --k-muted: #a79ea6;
+  --k-new: #f7f1ed;
+  --k-cooking: #f09bc4;
+  --k-ready: #b9e4b4;
+  --k-done: #3a353c;
+  --k-late: #ff5a4e;
+  --k-scale: 1;
+  position: relative;
+  margin-top: 1rem;
+  padding: clamp(0.9rem, 2vw, 1.5rem);
+  border-radius: var(--radius-lg);
+  background: var(--k-bg);
+  color: var(--k-text);
+  font-size: calc(1rem * var(--k-scale));
+}
+.comanda.is-sm { --k-scale: 0.9; }
+.comanda.is-lg { --k-scale: 1.2; }
+.comanda svg { width: 1.05em; height: 1.05em; flex-shrink: 0; }
+
+/* Pantalla completa: real (Fullscreen API) o simulada en navegadores que no la tienen. */
+.comanda.is-full { position: fixed; z-index: 2000; inset: 0; margin: 0; overflow-y: auto; border-radius: 0; padding: clamp(1rem, 2.5vw, 2rem); padding-top: max(clamp(1rem, 2.5vw, 2rem), env(safe-area-inset-top)); }
+.comanda:fullscreen { overflow-y: auto; }
+html.comanda-locked { overflow: hidden; }
+
+.comanda-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--k-line); }
+.comanda-bar__title { display: flex; align-items: center; gap: 0.75rem; margin-right: auto; }
+.comanda-bar__title > svg { width: 2.1em; height: 2.1em; padding: 0.45em; border-radius: 50%; background: var(--k-cooking); color: var(--color-ink); }
+.comanda-bar h2 { margin: 0; font: 400 calc(1.9rem * var(--k-scale)) / 1 var(--font-street); letter-spacing: 0.02em; text-transform: uppercase; }
+.comanda-bar p { display: flex; align-items: center; gap: 0.4rem; margin: 0.2rem 0 0; color: var(--k-muted); font-size: 0.78em; font-variant-numeric: tabular-nums; }
+.comanda-live { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--k-ready); box-shadow: 0 0 0 0 rgb(185 228 180 / 60%); animation: comanda-live 2.4s var(--ease-out) infinite; }
+@keyframes comanda-live { 70%, 100% { box-shadow: 0 0 0 0.45rem rgb(185 228 180 / 0%); } }
+.comanda-bar__stats { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; color: var(--k-muted); font-size: 0.82em; }
+.comanda-bar__stats span { display: inline-flex; align-items: center; gap: 0.3rem; }
+.comanda-bar__stats b { color: var(--k-text); font-size: 1.15em; font-variant-numeric: tabular-nums; }
+.comanda-bar__stats .is-late, .comanda-bar__stats .is-late b { color: var(--k-late); }
+
+.comanda-button { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.55rem 1rem; border-radius: var(--radius-pill); font: 700 0.8em var(--font-body); cursor: pointer; transition: transform 160ms var(--ease-out), background-color 160ms ease; }
+.comanda-button--ghost { border: 1px solid var(--k-line); background: transparent; color: var(--k-text); }
+.comanda-button:active, .comanda-seg button:active, .comanda-advance:active, .comanda-icon:active, .comanda-items button:active { transform: scale(0.97); }
+
+/* Filtros */
+.comanda-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; padding: 1rem 0; }
+.comanda-seg { display: flex; align-items: center; gap: 0.2rem; max-width: 100%; padding: 0.25rem; overflow-x: auto; border-radius: var(--radius-pill); background: var(--k-surface); scrollbar-width: none; }
+.comanda-seg__icon { margin: 0 0.3rem 0 0.5rem; color: var(--k-muted); }
+.comanda-seg button { display: inline-flex; flex-shrink: 0; align-items: center; gap: 0.45rem; min-height: 2.5rem; padding: 0.4rem 0.85rem; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--k-muted); font: 700 0.78em var(--font-body); white-space: nowrap; cursor: pointer; transition: transform 160ms var(--ease-out), background-color 160ms ease, color 160ms ease; }
+.comanda-seg button[aria-pressed="true"] { background: var(--k-text); color: var(--color-ink); }
+.comanda-seg button i { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: currentColor; }
+.comanda-seg button.is-new i { background: var(--k-new); }
+.comanda-seg button.is-cooking i { background: var(--k-cooking); }
+.comanda-seg button.is-ready i { background: var(--k-ready); }
+.comanda-seg button.is-done i { background: var(--k-muted); }
+.comanda-seg button[aria-pressed="true"] i { box-shadow: 0 0 0 1px rgb(9 9 11 / 35%); }
+.comanda-seg button small { min-width: 1.4rem; padding: 0.05rem 0.35rem; border-radius: var(--radius-pill); background: rgb(255 255 255 / 8%); font-size: 0.9em; text-align: center; font-variant-numeric: tabular-nums; }
+.comanda-seg button[aria-pressed="true"] small { background: rgb(9 9 11 / 10%); }
+.comanda-reset { min-height: 2.5rem; padding: 0 0.6rem; border: 0; background: none; color: var(--k-cooking); font: 700 0.78em var(--font-body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+@media (hover: hover) and (pointer: fine) {
+  .comanda-seg button:not([aria-pressed="true"]):hover { color: var(--k-text); }
+  .comanda-button--ghost:hover { background: rgb(255 255 255 / 6%); }
+}
+
+.comanda-payments { display: flex; align-items: center; gap: 0.75rem; width: 100%; margin-bottom: 1rem; padding: 0.8rem 1rem; border: 1px dashed rgb(240 155 196 / 50%); border-radius: var(--radius-md); background: rgb(240 155 196 / 8%); color: var(--k-text); font: 500 0.85em var(--font-body); text-align: left; cursor: pointer; }
+.comanda-payments svg { color: var(--k-cooking); }
+.comanda-payments span { flex: 1; }
+.comanda-payments em { color: var(--k-cooking); font-style: normal; font-weight: 800; letter-spacing: 0.08em; }
+
+/* Tablero */
+.comanda-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(17.5rem * var(--k-scale))), 1fr)); align-items: start; gap: 0.9rem; }
+.comanda-empty { display: grid; justify-items: center; gap: 0.4rem; padding: 4rem 1rem; color: var(--k-muted); text-align: center; }
+.comanda-empty svg { width: 2.5rem; height: 2.5rem; color: var(--k-cooking); }
+.comanda-empty h3 { margin: 0.4rem 0 0; color: var(--k-text); font: 400 2rem/1 var(--font-street); text-transform: uppercase; }
+.comanda-empty p { margin: 0; font-size: 0.9em; }
+
+.comanda-ticket { --head: var(--k-new); --head-ink: var(--color-ink); display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-md); background: var(--color-cream); color: var(--color-ink); box-shadow: 0 1px 0 rgb(255 255 255 / 6%) inset, 0 0.75rem 2rem rgb(0 0 0 / 35%); }
+@starting-style { .comanda-ticket { opacity: 0; transform: translateY(6px); } }
+.comanda-ticket { transition: opacity 240ms var(--ease-out), transform 240ms var(--ease-out); }
+.comanda-ticket.is-cooking { --head: var(--k-cooking); }
+.comanda-ticket.is-ready { --head: var(--k-ready); }
+.comanda-ticket.is-done { --head: var(--k-done); --head-ink: var(--k-text); opacity: 0.7; }
+.comanda-ticket.is-late { outline: 3px solid var(--k-late); outline-offset: -3px; }
+
+.comanda-ticket header { display: grid; gap: 0.35rem; padding: 0.85rem 1rem 0.8rem; background: var(--head); color: var(--head-ink); }
+.comanda-ticket__row { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; min-width: 0; }
+.comanda-ticket__number { padding: 0; border: 0; background: none; color: inherit; font: 400 calc(2rem * var(--k-scale)) / 1 var(--font-street); letter-spacing: 0.02em; cursor: pointer; }
+.comanda-ticket__timer { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.3rem 0.65rem; border-radius: var(--radius-pill); background: rgb(255 255 255 / 70%); color: var(--color-ink); font-size: 0.85em; font-weight: 800; font-variant-numeric: tabular-nums; }
+.is-done .comanda-ticket__timer { background: rgb(255 255 255 / 10%); color: var(--k-text); }
+.is-late .comanda-ticket__timer { background: var(--k-late); color: white; }
+.comanda-ticket__mode { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.25rem 0.6rem; border: 1px solid currentColor; border-radius: var(--radius-pill); font-size: 0.78em; font-weight: 700; }
+.comanda-ticket__state { font-size: 0.7em; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+.is-late .comanda-ticket__state { color: #b42318; }
+.comanda-ticket__meta strong { overflow: hidden; font-size: 0.95em; text-overflow: ellipsis; white-space: nowrap; }
+.comanda-ticket__meta span { flex-shrink: 0; font-size: 0.75em; opacity: 0.75; font-variant-numeric: tabular-nums; }
+
+.comanda-items { display: grid; margin: 0; padding: 0.35rem 0; list-style: none; }
+.comanda-items li + li { border-top: 1px dashed var(--color-line-dark); }
+.comanda-items button { display: flex; align-items: flex-start; gap: 0.7rem; width: 100%; padding: 0.7rem 1rem; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: transform 160ms var(--ease-out); }
+.comanda-items button:disabled { cursor: default; }
+.comanda-check { display: grid; flex-shrink: 0; place-items: center; width: 1.45em; height: 1.45em; margin-top: 0.05em; border: 2px solid var(--color-ink); border-radius: 0.4em; transition: background-color 160ms ease; }
+.comanda-check svg { width: 0.95em; height: 0.95em; color: var(--color-cream); }
+.is-done .comanda-check { background: #257043; border-color: #257043; }
+.comanda-item { display: grid; gap: 0.15rem; min-width: 0; }
+.comanda-item__name { font-size: 1.02em; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.comanda-item__name b { color: var(--color-pink-deep); font-variant-numeric: tabular-nums; }
+.comanda-item__detail { position: relative; padding-left: 0.8rem; color: #4a4349; font-size: 0.84em; line-height: 1.35; overflow-wrap: anywhere; }
+.comanda-item__detail::before { content: ""; position: absolute; top: 0.6em; left: 0; width: 0.3rem; height: 0.3rem; border-radius: 50%; background: var(--color-pink-deep); }
+.comanda-items button.is-done .comanda-item { opacity: 0.45; text-decoration: line-through; text-decoration-thickness: 2px; }
+.comanda-item__note { display: flex; gap: 0.45rem; margin: -0.25rem 1rem 0.7rem 3.1em; padding: 0.5rem 0.65rem; border-radius: var(--radius-sm); background: #fff1c7; color: #6b4300; font-size: 0.84em; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.comanda-item__note svg { margin-top: 0.1em; }
+
+.comanda-ticket__address { margin: 0 1rem 0.5rem; padding: 0.55rem 0.7rem; border-radius: var(--radius-sm); background: var(--color-bone); color: #4a4349; font-size: 0.8em; overflow-wrap: anywhere; }
+
+.comanda-ticket footer { display: flex; gap: 0.5rem; margin-top: auto; padding: 0.6rem 1rem 1rem; }
+.comanda-advance { flex: 1; min-height: 3rem; padding: 0.6rem 1rem; border: 0; border-radius: var(--radius-pill); background: var(--color-ink); color: var(--color-cream); font: 800 0.78em var(--font-body); letter-spacing: 0.06em; cursor: pointer; transition: transform 160ms var(--ease-out), background-color 200ms ease, color 200ms ease; }
+.comanda-advance.is-new { background: var(--color-pink-deep); }
+.comanda-advance.is-cooking.is-ready, .comanda-advance.is-ready { background: #257043; }
+.comanda-advance:disabled { opacity: 0.55; cursor: wait; }
+.comanda-ticket__closed { display: inline-flex; flex: 1; align-items: center; gap: 0.4rem; color: var(--color-muted-dark); font-size: 0.8em; font-weight: 700; }
+.comanda-icon { display: grid; flex-shrink: 0; place-items: center; width: 3rem; height: 3rem; border: 1px solid var(--color-line-dark); border-radius: 50%; background: transparent; color: var(--color-ink); cursor: pointer; transition: transform 160ms var(--ease-out), background-color 160ms ease; }
+@media (hover: hover) and (pointer: fine) {
+  .comanda-icon:hover { background: var(--color-bone); }
+  .comanda-items button:not(:disabled):hover .comanda-check { background: rgb(9 9 11 / 6%); }
+  .comanda-items button.is-done:hover .comanda-check { background: #1d5a35; }
+}
+.comanda :focus-visible { outline: 2px solid var(--k-cooking); outline-offset: 2px; }
+
+@media (max-width: 600px) {
+  .comanda:not(.is-full) { border-radius: var(--radius-md); }
+  .comanda-bar .comanda-button { width: 100%; justify-content: center; }
+  .comanda-bar__stats { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comanda-live { animation: none; }
+  .comanda-ticket { transition: none; }
+}
+
+/* Impresión: solo la comanda elegida, en blanco y negro y ancho de boleta. */
+.comanda-print { display: none; }
+@media print {
+  @page { margin: 4mm; }
+  html:has(.comanda-print), body:has(.comanda-print) { background: #fff !important; }
+  body:has(.comanda-print) > *:not(.comanda-print) { display: none !important; }
+  .comanda-print { display: block; width: 72mm; color: #000; font: 12pt/1.35 "DM Sans", Arial, sans-serif; }
+  .comanda-print h1 { margin: 0 0 2mm; font: 400 30pt/1 "Anton", Impact, sans-serif; }
+  .comanda-print p { margin: 0 0 1mm; }
+  .comanda-print__brand { font-size: 9pt; letter-spacing: 0.12em; }
+  .comanda-print hr { border: 0; border-top: 1px dashed #000; margin: 3mm 0; }
+  .comanda-print__item { display: grid; margin-bottom: 2.5mm; }
+  .comanda-print__item strong { font-size: 13pt; }
+  .comanda-print__note { margin-top: 1mm; padding: 1mm 2mm; border: 1px solid #000; font-weight: 700; }
+}

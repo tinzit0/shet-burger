@@ -19,6 +19,7 @@ import './design/admin.css';
 import './design/coupons.css';
 import './design/public-coupons.css';
 import './design/admin-insights.css';
+import './design/comanda.css';
 import './design/menu-update.css';
 import './design/headings.css';
 import './design/store-closed.css';

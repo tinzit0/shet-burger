@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AlertTriangle, BadgeCheck, Bike, Check, ChefHat, Clock3, Maximize2, Minimize2, Printer, ShoppingBag, StickyNote, Type } from 'lucide-react';
+import { AlertTriangle, BadgeCheck, Bike, Check, ChefHat, Clock3, Maximize2, Minimize2, Printer, ShoppingBag, StickyNote } from 'lucide-react';
 import { COMANDA_LANES, comandaBoard } from '../lib/comanda';
 import { ORDER_STAGES } from '../lib/orderStatus';
 import { displayDeliveryAddress } from '../lib/delivery';
@@ -11,6 +11,7 @@ import { useNow } from './AdminInsights';
 const PREFS_KEY = 'shet-comanda-prefs', CHECKS_KEY = 'shet-comanda-checks';
 const DEFAULT_PREFS = { mode: 'all', lanes: ['new', 'cooking', 'ready'], size: 'md' };
 const SIZES = [['sm', 'Compacta'], ['md', 'Normal'], ['lg', 'Grande']];
+const LANE_NAMES = { new: 'Nuevas', cooking: 'Preparando', ready: 'Listas', done: 'Entregadas' };
 const MODES = [['all', 'Todos'], ['delivery', 'Delivery'], ['pickup', 'Retiro']];
 const readJson = (key, fallback) => { try { return { ...fallback, ...JSON.parse(localStorage.getItem(key) || '{}') }; } catch { return fallback; } };
 const writeJson = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
@@ -89,29 +90,26 @@ export default function AdminComanda({ orders, pendingPayments = 0, onAdvance, b
         <ChefHat aria-hidden="true"/>
         <div><h2>Comanda</h2><p><span className="comanda-live" aria-hidden="true"/>En vivo · {clock(now)}</p></div>
       </div>
-      <div className="comanda-bar__stats" aria-label="Resumen de la comanda">
-        <span><b>{board.counts.new}</b> nuevas</span>
-        <span><b>{board.counts.cooking}</b> en preparación</span>
-        <span><b>{board.counts.ready}</b> listas</span>
-        {lateCount > 0 && <span className="is-late"><AlertTriangle aria-hidden="true"/><b>{lateCount}</b> {lateCount === 1 ? 'atrasada' : 'atrasadas'}</span>}
-      </div>
-      <button type="button" className="comanda-button comanda-button--ghost" onClick={toggleFull} aria-pressed={full}>
-        {full ? <Minimize2 aria-hidden="true"/> : <Maximize2 aria-hidden="true"/>}{full ? 'Salir' : 'Pantalla completa'}
+      {lateCount > 0 && <span className="comanda-late" role="status"><AlertTriangle aria-hidden="true"/><b>{lateCount}</b> {lateCount === 1 ? 'atrasada' : 'atrasadas'}</span>}
+      <button type="button" className="comanda-full" onClick={toggleFull} aria-pressed={full} aria-label={full ? 'Salir de pantalla completa' : 'Pantalla completa'} title={full ? 'Salir de pantalla completa' : 'Pantalla completa'}>
+        {full ? <Minimize2 aria-hidden="true"/> : <Maximize2 aria-hidden="true"/>}<span>{full ? 'Salir' : 'Pantalla completa'}</span>
       </button>
     </header>
 
-    <div className="comanda-filters" role="toolbar" aria-label="Filtros de la comanda">
-      <div className="comanda-seg" role="group" aria-label="Estado">
-        {COMANDA_LANES.map(lane => <button type="button" key={lane.id} className={`is-${lane.id}`} aria-pressed={prefs.lanes.includes(lane.id)} onClick={() => toggleLane(lane.id)}>
-          <i aria-hidden="true"/>{lane.id === 'done' ? 'Entregadas hoy' : lane.id === 'new' ? 'Nuevas' : lane.id === 'ready' ? 'Listas' : lane.label}<small>{board.counts[lane.id]}</small>
-        </button>)}
-      </div>
-      <div className="comanda-seg" role="group" aria-label="Modalidad">
+    {/* Contadores y filtro de estado en uno: cada casilla muestra cuántos hay y se toca para mostrar u ocultar. */}
+    <div className="comanda-lanes" role="group" aria-label="Estados visibles en la comanda">
+      {COMANDA_LANES.map(lane => <button type="button" key={lane.id} className={`is-${lane.id}`} aria-pressed={prefs.lanes.includes(lane.id)} onClick={() => toggleLane(lane.id)}
+        aria-label={`${LANE_NAMES[lane.id]}: ${board.counts[lane.id]}`}>
+        <b>{board.counts[lane.id]}</b><span><i aria-hidden="true"/>{LANE_NAMES[lane.id]}</span>
+      </button>)}
+    </div>
+
+    <div className="comanda-filters">
+      <div className="comanda-seg comanda-seg--mode" role="group" aria-label="Modalidad">
         {MODES.map(([id, label]) => <button type="button" key={id} aria-pressed={prefs.mode === id} onClick={() => save({ ...prefs, mode: id })}>{label}</button>)}
       </div>
-      <div className="comanda-seg" role="group" aria-label="Tamaño de letra">
-        <Type aria-hidden="true" className="comanda-seg__icon"/>
-        {SIZES.map(([id, label]) => <button type="button" key={id} aria-pressed={prefs.size === id} onClick={() => save({ ...prefs, size: id })}>{label}</button>)}
+      <div className="comanda-seg comanda-seg--size" role="group" aria-label="Tamaño de letra">
+        {SIZES.map(([id, label]) => <button type="button" key={id} className={`is-${id}`} aria-pressed={prefs.size === id} aria-label={`Letra ${label.toLowerCase()}`} title={`Letra ${label.toLowerCase()}`} onClick={() => save({ ...prefs, size: id })}>A</button>)}
       </div>
       {filtersOn > 0 && <button type="button" className="comanda-reset" onClick={() => save({ ...DEFAULT_PREFS, size: prefs.size })}>Limpiar filtros</button>}
     </div>

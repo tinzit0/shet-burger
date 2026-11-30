@@ -41,8 +41,34 @@ export function useLeafletMap(containerRef, options = {}) {
   return state;
 }
 
-/** Checkout map: shows the delivery zones and a pin the customer can move by tapping or dragging. */
-export default function DeliveryMap({ zones, point, onPick, activeZoneId }) {
+/** Checkout map: hidden until the customer asks to use their location (or the address needs a manual pin). */
+export default function DeliveryMap({ zones, point, onPick, activeZoneId, forceOpen = false }) {
+  const [opened, setOpened] = useState(false);
+  const [locating, setLocating] = useState(false), [locateError, setLocateError] = useState('');
+  const locate = () => {
+    setOpened(true);
+    if (!navigator.geolocation) { setLocateError('Tu navegador no permite usar la ubicación.'); return; }
+    setLocating(true); setLocateError('');
+    navigator.geolocation.getCurrentPosition(
+      position => { setLocating(false); onPick?.([position.coords.latitude, position.coords.longitude]); },
+      error => { setLocating(false); setLocateError(error.code === 1 ? 'Activa el permiso de ubicación o toca tu casa en el mapa.' : 'No pudimos obtener tu ubicación. Toca tu casa en el mapa.'); },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 },
+    );
+  };
+  const showMap = opened || forceOpen;
+
+  return <div className="delivery-map-wrap">
+    <button type="button" className="delivery-map__locate" onClick={locate} disabled={locating}><LocateFixed aria-hidden="true"/> {locating ? 'BUSCANDO TU UBICACIÓN…' : 'USAR MI UBICACIÓN'}</button>
+    {locateError && <p className="delivery-map__error" role="alert">{locateError}</p>}
+    {showMap && <>
+      <p className="delivery-map__hint">Si el pin no quedó justo, toca tu casa en el mapa o arrástralo.</p>
+      <ZoneMap zones={zones} point={point} onPick={onPick} activeZoneId={activeZoneId}/>
+    </>}
+  </div>;
+}
+
+/** Leaflet map with the delivery zones and a pin the customer can move by tapping or dragging. */
+function ZoneMap({ zones, point, onPick, activeZoneId }) {
   const containerRef = useRef(null);
   const leaflet = useLeafletMap(containerRef);
   const layersRef = useRef({ zones: null, pin: null });
@@ -85,20 +111,5 @@ export default function DeliveryMap({ zones, point, onPick, activeZoneId }) {
     else if (map.getZoom() < 15) map.setView(point, 16, { animate: false });
   }, [leaflet, point]);
 
-  const [locating, setLocating] = useState(false), [locateError, setLocateError] = useState('');
-  const locate = () => {
-    if (!navigator.geolocation) { setLocateError('Tu navegador no permite usar la ubicación.'); return; }
-    setLocating(true); setLocateError('');
-    navigator.geolocation.getCurrentPosition(
-      position => { setLocating(false); const next = [position.coords.latitude, position.coords.longitude]; userPickRef.current = null; onPick?.(next); },
-      error => { setLocating(false); setLocateError(error.code === 1 ? 'Activa el permiso de ubicación o toca tu casa en el mapa.' : 'No pudimos obtener tu ubicación. Toca tu casa en el mapa.'); },
-      { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 },
-    );
-  };
-
-  return <div className="delivery-map-wrap">
-    <button type="button" className="delivery-map__locate" onClick={locate} disabled={locating}><LocateFixed aria-hidden="true"/> {locating ? 'BUSCANDO TU UBICACIÓN…' : 'USAR MI UBICACIÓN'}</button>
-    {locateError && <p className="delivery-map__error" role="alert">{locateError}</p>}
-    <div className="delivery-map" ref={containerRef} role="application" aria-label="Mapa de zonas de despacho. Toca el mapa para marcar tu casa."/>
-  </div>;
+  return <div className="delivery-map" ref={containerRef} role="application" aria-label="Mapa de zonas de despacho. Toca el mapa para marcar tu casa."/>;
 }

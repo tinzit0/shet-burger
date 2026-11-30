@@ -2,7 +2,8 @@
 .menu-jump__label { flex: none; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.09em; }
 .menu-jump__links { display: flex; gap: 0.5rem; min-width: 0; overflow-x: auto; scrollbar-width: thin; }
 .menu-jump a { display: inline-flex; flex: none; align-items: center; gap: 0.7rem; min-height: 2.75rem; padding: 0.5rem 1rem; border: 1px solid var(--color-line-dark); border-radius: var(--radius-pill); font-size: var(--text-xs); font-weight: 700; transition: background var(--duration-base), border-color var(--duration-base); }
-.menu-jump a:hover, .menu-jump a:focus-visible { border-color: var(--color-ink); background: var(--color-pink); }
+.menu-jump .menu-jump__links a { border-color: var(--color-pink); background: var(--color-pink); color: #0a0a0a; }
+.menu-jump .menu-jump__links a:hover, .menu-jump .menu-jump__links a:focus-visible { border-color: #fff; background: #fff; color: #0a0a0a; }
 .menu-jump a svg { width: 0.9rem; height: 0.9rem; }
 .editorial-menu { padding: var(--space-8) var(--gutter) var(--space-9); background: var(--color-bone); color: var(--color-ink); }
 .delivery-page [id^="menu-category-"], .delivery-page #menu { scroll-margin-top: calc(var(--header-height) + 6rem); }

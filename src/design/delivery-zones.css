@@ -81,4 +81,5 @@
 .delivery-map__locate { display:flex; width:100%; margin-top:.85rem; justify-content:center; align-items:center; gap:.45rem; min-height:2.4rem; padding:.45rem .75rem; border:2px solid #0a0a0a; border-radius:999px; background:#fff; color:#0a0a0a; font-weight:800; font-size:.72rem; letter-spacing:.06em; box-shadow:0 3px 10px rgb(0 0 0 / 22%); cursor:pointer; }
 .delivery-map__locate svg { width:1rem; height:1rem; color:#EC3478; }
 .delivery-map__locate:disabled { opacity:.7; cursor:progress; }
+.delivery-map__hint { margin:.5rem 0 0; color:#555; font-size:.75rem; }
 .delivery-map__error { margin:.4rem 0 0; color:#7a0f3a; font-size:.78rem; }

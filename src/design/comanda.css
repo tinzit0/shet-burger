@@ -59,11 +59,13 @@ html.comanda-locked { overflow: hidden; }
 .comanda-seg { display: flex; align-items: center; gap: 0.15rem; padding: 0.25rem; border-radius: var(--radius-pill); background: var(--k-surface); }
 .comanda-seg button { display: inline-flex; flex: 1; align-items: center; justify-content: center; min-height: 2.5rem; padding: 0.4rem 0.95rem; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--k-muted); font: 700 0.8em var(--font-body); white-space: nowrap; cursor: pointer; transition: transform 160ms var(--ease-out), background-color 160ms ease, color 160ms ease; }
 .comanda-seg button[aria-pressed="true"] { background: var(--k-text); color: var(--color-ink); }
-.comanda-seg--size button { flex: 0 0 2.6rem; padding: 0; font-family: var(--font-display); }
+/* Ancho fijo real (no solo flex-basis): en algunos navegadores el grupo se encogía y las "A" se salían encima de "Limpiar filtros". */
+.comanda-seg--size { flex: none; }
+.comanda-seg--size button { flex: none; width: 2.6rem; min-width: 2.6rem; padding: 0; font-family: var(--font-display); line-height: 1; overflow: hidden; }
 .comanda-seg--size .is-sm { font-size: 0.72rem; }
 .comanda-seg--size .is-md { font-size: 0.92rem; }
 .comanda-seg--size .is-lg { font-size: 1.15rem; }
-.comanda-reset { min-height: 2.5rem; padding: 0 0.6rem; border: 0; background: none; color: var(--k-cooking); font: 700 0.78em var(--font-body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.comanda-reset { flex: none; position: relative; z-index: 1; min-height: 2.5rem; padding: 0 0.6rem; white-space: nowrap; border: 0; background: none; color: var(--k-cooking); font: 700 0.78em var(--font-body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 @media (min-width: 721px) {
   .comanda-lanes { grid-template-columns: repeat(4, minmax(0, 10rem)); }
 }
@@ -154,7 +156,7 @@ html.comanda-locked { overflow: hidden; }
   .comanda-filters { padding: 0.5rem 0 0.85rem; }
   .comanda-seg--mode { flex: 1 1 11rem; min-width: 0; }
   .comanda-seg--mode button { min-width: 0; padding-inline: 0.4rem; }
-  .comanda-seg--size button { flex-basis: 2.4rem; }
+  .comanda-seg--size button { width: 2.4rem; min-width: 2.4rem; }
   .comanda-reset { order: 3; min-height: 2rem; padding: 0 0.25rem; }
   .comanda-payments { margin-bottom: 0.85rem; padding: 0.7rem 0.85rem; font-size: 0.8em; }
   .comanda-grid { gap: 0.7rem; }
